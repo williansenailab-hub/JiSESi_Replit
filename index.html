@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Interclasse</title>
+    <!-- 1. Carregando o TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Configurando o tema (ex: fonte Inter) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Estilo para a barra de rolagem (opcional, mas melhora a aparência) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Classe para esconder elementos */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <!-- Cabeçalho -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <h1 class="text-3xl font-bold text-center text-blue-600">
+                Organizador de Interclasse Juvenil
+            </h1>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal: Grid de Modalidades -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-6">Modalidades</h2>
+        
+        <!-- O grid de cards será inserido aqui pelo JavaScript -->
+        <div id="modalities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Exemplo de card (será gerado dinamicamente) -->
+            <!-- 
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-transform duration-300 hover:scale-105">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Nome da Modalidade</h3>
+                    <p class="text-sm text-gray-600 mb-1">Categoria: Misto Juvenil</p>
+                    <p class="text-sm text-gray-600 mb-4">Tipo: Individual</p>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Participantes
+                        </button>
+                        <button class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            Tabela/Resultados
+                        </button>
+                    </div>
+                </div>
+            </div>
+            -->
+        </div>
+    </main>
+
+    <!-- Modal (Pop-up) - Inicialmente Oculto -->
+    <!-- Este modal será usado para "Participantes" e "Tabela/Resultados" -->
+    <div id="modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- Cabeçalho do Modal -->
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 id="modal-title" class="text-2xl font-semibold text-gray-800">
+                    Título do Modal
+                </h3>
+                <button id="modal-close-btn" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Conteúdo do Modal (será preenchido pelo JS) -->
+            <div id="modal-content" class="p-6 overflow-y-auto">
+                <!-- O conteúdo específico (formulário de participante, tabela de jogos, etc.) será inserido aqui -->
+                <p>Carregando...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay do Modal (para escurecer o fundo) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black opacity-50 z-40 hidden"></div>
+
+
+    <!-- 3. Lógica JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Dados das Modalidades ---
+            // Baseado na sua lista
+            const modalities = [
+                { name: 'Tênis de Mesa', category: 'Masculino Juvenil', type: 'Individual' },
+                { name: 'Tênis de Mesa', category: 'Feminino Juvenil', type: 'Individual' },
+                { name: 'Pebolim', category: 'Masculino Juvenil', type: 'Dupla' },
+                { name: 'Pebolim', category: 'Feminino Juvenil', type: 'Dupla' },
+                { name: 'Xadrez', category: 'Misto Juvenil', type: 'Individual' },
+                { name: 'Damas', category: 'Misto Juvenil', type: 'Individual' },
+                { name: 'Atletismo 75m', category: 'Masculino Juvenil', type: 'Individual' },
+                { name: 'Atletismo 200m', category: 'Masculino Juvenil', type: 'Individual' },
+                { name: 'Atletismo 400m', category: 'Masculino Juvenil', type: 'Individual' },
+                { name: 'Atletismo 75m', category: 'Feminino Juvenil', type: 'Individual' },
+                { name: 'Atletismo 200m', category: 'Feminino Juvenil', type: 'Individual' },
+                { name: 'Atletismo 400m', category: 'Feminino Juvenil', type: 'Individual' },
+                { name: 'Futsal', category: 'Juvenil', type: 'Equipe' },
+                { name: 'Queimada', category: 'Juvenil', type: 'Equipe' },
+                { name: 'Rouba Bandeira', category: 'Juvenil', type: 'Equipe' }
+            ];
+
+            // --- 2. Elementos do DOM ---
+            const grid = document.getElementById('modalities-grid');
+            const modal = document.getElementById('modal');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+
+
+            // --- 3. Funções ---
+
+            /**
+             * Renderiza os cards das modalidades na página
+             */
+            function renderModalityCards() {
+                if (!grid) return;
+                
+                grid.innerHTML = ''; // Limpa o grid
+                
+                modalities.forEach(modality => {
+                    // Cria um ID único para a modalidade (ex: "Tenis-de-Mesa-Masculino-Juvenil")
+                    const modalityId = `${modality.name}-${modality.category}`.replace(/\s+/g, '-');
+                    
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-lg shadow-lg overflow-hidden transition-transform duration-300 hover:scale-105';
+                    
+                    card.innerHTML = `
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">${modality.name}</h3>
+                            <p class="text-sm text-gray-600 mb-1">Categoria: ${modality.category}</p>
+                            <p class="text-sm text-gray-600 mb-4">Tipo: ${modality.type}</p>
+                            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                                <button data-action="participants" data-modal-title="Participantes: ${modality.name} (${modality.category})" data-modality-id="${modalityId}" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium">
+                                    Participantes
+                                </button>
+                                <button data-action="schedule" data-modal-title="Tabela: ${modality.name} (${modality.category})" data-modality-id="${modalityId}" class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium">
+                                    Tabela/Resultados
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+
+            /**
+             * Abre o modal
+             */
+            function openModal(title, contentHTML) {
+                modalTitle.textContent = title;
+                modalContent.innerHTML = contentHTML;
+                modal.classList.remove('hidden');
+                modalOverlay.classList.remove('hidden');
+            }
+
+            /**
+             * Fecha o modal
+             */
+            function closeModal() {
+                modal.classList.add('hidden');
+                modalOverlay.classList.add('hidden');
+                modalTitle.textContent = '';
+                modalContent.innerHTML = ''; // Limpa o conteúdo
+            }
+            
+            /**
+             * Carrega o conteúdo para o modal de Participantes
+             */
+            function showParticipantsContent(modalityId, modalityTitle) {
+                // No futuro, aqui você buscaria os dados do Firebase
+                // Por enquanto, mostramos um formulário e uma lista de exemplo
+                
+                const contentHTML = `
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-3">Adicionar Participante/Equipe</h4>
+                        <form id="add-participant-form" class="space-y-3">
+                            <div>
+                                <label for="participant-name" class="block text-sm font-medium text-gray-700">Nome:</label>
+                                <input type="text" id="participant-name" name="participant-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md font-medium">
+                                Adicionar
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3">Lista de Inscritos</h4>
+                        <ul id="participants-list" class="list-disc list-inside bg-gray-50 p-3 rounded-md">
+                            <!-- Os participantes adicionados apareceriam aqui -->
+                            <li class="text-gray-500">Nenhum participante inscrito ainda.</li>
+                        </ul>
+                    </div>
+                `;
+                openModal(modalityTitle, contentHTML);
+                
+                // Adiciona lógica para o formulário (apenas exemplo, não salva permanentemente)
+                const form = document.getElementById('add-participant-form');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nameInput = document.getElementById('participant-name');
+                    const name = nameInput.value.trim();
+                    if (name) {
+                        const list = document.getElementById('participants-list');
+                        // Remove a mensagem "Nenhum participante"
+                        const placeholder = list.querySelector('.text-gray-500');
+                        if (placeholder) placeholder.remove();
+                        
+                        const newItem = document.createElement('li');
+                        newItem.textContent = name;
+                        list.appendChild(newItem);
+                        nameInput.value = ''; // Limpa o campo
+                    }
+                    // Aqui você salvaria o 'name' no Firebase
+                    console.log(`Salvar participante: ${name} para ${modalityId}`);
+                });
+            }
+            
+            /**
+             * Carrega o conteúdo para o modal de Tabela/Resultados
+             */
+            function showScheduleContent(modalityId, modalityTitle) {
+                // No futuro, aqui você buscaria os jogos do Firebase
+                // Por enquanto, mostramos uma tabela de exemplo
+                
+                const contentHTML = `
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-3">Próximos Jogos</h4>
+                        <p class="text-gray-600">Nenhum jogo agendado ainda.</p>
+                        <!-- A tabela de jogos (chaveamento) apareceria aqui -->
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3">Resultados Finais</h4>
+                        <ul class="space-y-2">
+                            <li class="text-gray-700"><strong>1º Lugar:</strong> (Ainda não definido)</li>
+                            <li class="text-gray-700"><strong>2º Lugar:</strong> (Ainda não definido)</li>
+                            <li class="text-gray-700"><strong>3º Lugar:</strong> (Ainda não definido)</li>
+                        </ul>
+                    </div>
+                `;
+                openModal(modalityTitle, contentHTML);
+            }
+
+
+            // --- 4. Event Listeners ---
+
+            // Fecha o modal ao clicar no botão 'X' ou no overlay
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', closeModal);
+            
+            // Abre o modal correto ao clicar nos botões dos cards
+            grid.addEventListener('click', (e) => {
+                const button = e.target.closest('button');
+                if (!button) return; // Não clicou em um botão
+
+                const action = button.dataset.action;
+                const modalityId = button.dataset.modalityId;
+                const modalityTitle = button.dataset.modalTitle;
+
+                if (action === 'participants') {
+                    console.log('Abrir participantes para:', modalityId);
+                    showParticipantsContent(modalityId, modalityTitle);
+                } else if (action === 'schedule') {
+                    console.log('Abrir tabela para:', modalityId);
+                    showScheduleContent(modalityId, modalityTitle);
+                }
+            });
+
+            // --- 5. Inicialização ---
+            renderModalityCards();
+            
+        });
+    </script>
+
+</body>
+</html>
